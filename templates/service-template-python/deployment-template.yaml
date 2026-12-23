@@ -1,0 +1,106 @@
+# Kubernetes Deployment Template for Your Service
+# Copy this file to deploy/your-service/deployment.yaml and customize
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: your-service-namespace
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: your-service
+  namespace: your-service-namespace
+spec:
+  ports:
+  - port: 80
+    targetPort: 8080
+  selector:
+    app: your-service
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: your-service
+  namespace: your-service-namespace
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: your-service
+  template:
+    metadata:
+      labels:
+        app: your-service
+    spec:
+      containers:
+      - name: your-service
+        image: ghcr.io/your-org/your-service:${IMAGE_TAG:-latest}
+        ports:
+        - containerPort: 8080
+        env:
+        - name: PORT
+          value: "8080"
+        - name: JWT_ISSUER
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: jwt-issuer
+        - name: JWT_JWKS_URL
+          valueFrom:
+            configMapKeyRef:
+              name: app-config
+              key: jwt-jwks-url
+        - name: JWT_AUDIENCE
+          value: "vps-your-service-api"
+        # Uncomment if using database:
+        # - name: DATABASE_URL
+        #   valueFrom:
+        #     secretKeyRef:
+        #       name: postgres-secret
+        #       key: connection-string
+        resources:
+          requests:
+            memory: 128Mi
+            cpu: 100m
+          limits:
+            memory: 256Mi
+            cpu: 250m
+        livenessProbe:
+          httpGet:
+            path: /your-service/health
+            port: 8080
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /your-service/health
+            port: 8080
+          initialDelaySeconds: 5
+          periodSeconds: 5
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: your-service-ingress
+  namespace: your-service-namespace
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+spec:
+  rules:
+  - host: api.${DOMAIN_NAME}
+    http:
+      paths:
+      - path: /your-service
+        pathType: Prefix
+        backend:
+          service:
+            name: your-service
+            port:
+              number: 80
+  tls:
+  - secretName: your-service-tls
+    hosts:
+    - api.${DOMAIN_NAME}

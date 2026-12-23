@@ -1,0 +1,24 @@
+# The attack/defense CTF platform holds team VPN keys and secrets: never in this public repo.
+attdef/
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+__pycache__/
+*.pyc
+.venv/
+
+# Local config and secrets
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,83 @@
+# GitHub Actions Workflow Template for Your Service
+# Copy this to .github/workflows/build-your-service.yml and customize
+
+name: Build Your Service
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'services/your-service/**'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'services/your-service/**'
+
+env:
+  REGISTRY: ghcr.io
+  IMAGE_NAME: your-service
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      # Optional: Add tests
+      # - name: Run tests
+      #   working-directory: ./services/your-service
+      #   run: |
+      #     pip install -r requirements.txt
+      #     pip install pytest pytest-cov
+      #     pytest --cov=app --cov-report=xml
+
+      - name: Log in to Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ env.IMAGE_NAME }}
+          tags: |
+            type=sha,prefix={{branch}}-
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build and push
+        uses: docker/build-push-action@v5
+        with:
+          context: ./services/your-service
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Optional: Update image tag in deployment manifest
+      # - name: Update image tag in deployment
+      #   if: github.ref == 'refs/heads/main'
+      #   run: |
+      #     IMAGE_TAG=$(echo ${{ steps.meta.outputs.tags }} | awk '{print $1}' | sed 's/.*://')
+      #     sed -i "s|your-service:.*|your-service:$IMAGE_TAG|g" deploy/your-service/deployment.yaml
+      #     git config user.name "github-actions[bot]"
+      #     git config user.email "github-actions[bot]@users.noreply.github.com"
+      #     git add deploy/your-service/deployment.yaml
+      #     git diff --quiet && git diff --staged --quiet || git commit -m "Update your-service image to $IMAGE_TAG"
+      #     git push

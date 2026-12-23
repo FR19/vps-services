@@ -1,0 +1,208 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg: 11 17 32;          /* #0B1120 midnight */
+  --surface: 19 28 48;     /* #131C30 */
+  --line: 37 50 77;        /* #25324D */
+  --fg: 232 237 246;       /* #E8EDF6 */
+  --muted: 148 160 184;    /* #94A0B8 */
+  --signal: 86 212 221;    /* #56D4DD signal cyan */
+  --redteam: 248 113 113;  /* #F87171 */
+  --reverse: 167 139 250;  /* #A78BFA */
+}
+
+body {
+  @apply bg-bg font-sans text-fg antialiased;
+  overflow-x: clip;
+}
+
+/* Archivo's wide cut for display type. */
+.display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid rgb(var(--signal));
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+::selection {
+  background: rgb(var(--signal));
+  color: rgb(var(--bg));
+}
+
+/* ---------------------------------------------------------------------------
+   Motion. Everything below is progressive enhancement: hidden states only apply
+   when JS has run (html.js) and the visitor has not asked for reduced motion.
+   ------------------------------------------------------------------------- */
+
+/* Hero: dot grid lit around the cursor (falls back to a glow behind the portrait). */
+.hero-grid {
+  background-image: radial-gradient(rgb(var(--muted) / 0.35) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+  -webkit-mask-image: radial-gradient(420px circle at var(--grid-x, 75%) var(--grid-y, 45%), #000, transparent 70%);
+  mask-image: radial-gradient(420px circle at var(--grid-x, 75%) var(--grid-y, 45%), #000, transparent 70%);
+}
+
+/* Spotlight glow for cards: follows --mx/--my set by <Effects>. */
+[data-spotlight].card { position: relative; isolation: isolate; }
+[data-spotlight].card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0%), rgb(var(--glow, var(--signal)) / 0.16), transparent 70%);
+  opacity: 0;
+  transition: opacity 300ms;
+}
+[data-spotlight].card:hover::before { opacity: 1; }
+
+/* Medal metals as RGB triplets, for the podium. */
+:root { --gold: 233 185 73; --silver: 185 195 211; --bronze: 201 129 75; }
+
+/* Hero portraits: only the active one shows; with motion it rises in as the old one sinks. */
+.portrait-img { transform: translateX(-50%); }
+.portrait-img:not([data-active]) { opacity: 0; }
+
+/* CV tab bar: hidden until the hero has scrolled away. */
+.section-nav { transform: translateY(-100%); opacity: 0; visibility: hidden; }
+.section-nav[data-visible] { transform: none; opacity: 1; visibility: visible; }
+.no-scrollbar { scrollbar-width: none; }
+/* On short screens the cue would crowd the links. */
+@media (max-height: 720px) { .scroll-cue { display: none !important; } }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Podium: steps rise 3rd, 2nd, 1st; then each column's entries drop onto it. */
+  .js .podium-step { transform: scaleY(0); transform-origin: bottom; transition: transform 700ms cubic-bezier(0.2, 0.75, 0.2, 1); transition-delay: calc(var(--d) * 250ms); }
+  .js .podium-entry { opacity: 0; transform: translateY(-14px); transition: opacity 500ms, transform 500ms cubic-bezier(0.2, 0.75, 0.2, 1); transition-delay: calc(450ms + var(--d) * 250ms + var(--k) * 70ms); }
+  .js [data-shown] .podium-step, .js [data-shown] .podium-entry { opacity: 1; transform: none; }
+  .podium-entry:hover { border-color: rgb(var(--metal) / 0.6); }
+
+  .portrait-img { transition: opacity 700ms ease, transform 800ms cubic-bezier(0.2, 0.75, 0.2, 1); }
+  .portrait-img:not([data-active]) { transform: translateX(-50%) translateY(8%) scale(0.96); }
+
+  /* Tab bar slides down; its underline glides between tabs. */
+  .section-nav { transition: transform 350ms cubic-bezier(0.2, 0.75, 0.2, 1), opacity 350ms, visibility 0s linear 350ms; }
+  .section-nav[data-visible] { transition: transform 350ms cubic-bezier(0.2, 0.75, 0.2, 1), opacity 350ms, visibility 0s; }
+  .section-nav-bar { transition: left 450ms cubic-bezier(0.65, 0, 0.35, 1), width 450ms cubic-bezier(0.65, 0, 0.35, 1), opacity 200ms; }
+
+  /* Arriving at a section from a tab: its heading rule sweeps cyan once. */
+  section[data-arrived] h2 + span {
+    background: linear-gradient(90deg, rgb(var(--signal)), rgb(var(--signal) / 0.4) 40%, rgb(var(--line)) 60%) 100% 0 / 250% 100% no-repeat;
+    animation: rule-sweep 1100ms cubic-bezier(0.4, 0, 0.2, 1) 350ms both;
+  }
+  @keyframes rule-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
+
+  /* Scroll cue nudges downward. */
+  .scroll-cue svg { animation: nudge 1.8s ease-in-out infinite; }
+  @keyframes nudge { 0%, 100% { transform: none; } 50% { transform: translateY(4px); } }
+
+  /* Name letters rise in, staggered. */
+  .letter {
+    display: inline-block;
+    transform: translateY(105%);
+    animation: letter-rise 700ms cubic-bezier(0.2, 0.75, 0.2, 1) forwards;
+    animation-delay: calc(120ms + var(--i) * 45ms);
+  }
+  @keyframes letter-rise { to { transform: none; } }
+
+  .hero-in > :not(h1) { opacity: 0; animation: fade-up 700ms cubic-bezier(0.2, 0.75, 0.2, 1) 550ms forwards; }
+  .portrait { opacity: 0; transform: scale(0.94); animation: portrait-in 900ms cubic-bezier(0.2, 0.75, 0.2, 1) 250ms forwards; }
+  @keyframes portrait-in { to { opacity: 1; transform: none; } }
+
+  .reticle-spin { animation: spin 60s linear infinite; }
+  .reticle-spin-reverse { animation: spin 90s linear infinite reverse; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Sections and cards slide up once when they scroll into view. */
+  .js [data-reveal] {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 700ms cubic-bezier(0.2, 0.75, 0.2, 1), transform 700ms cubic-bezier(0.2, 0.75, 0.2, 1);
+    transition-delay: calc(var(--i, 0) * 70ms);
+  }
+  .js [data-reveal][data-shown] { opacity: 1; transform: none; }
+
+  /* Experience: the timeline line draws downward. */
+  .js .timeline-line { transform: scaleY(0); transform-origin: top; transition: transform 1600ms cubic-bezier(0.4, 0, 0.2, 1) 200ms; }
+  .js [data-shown] .timeline-line { transform: none; }
+
+  .pulse::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: inherit;
+    animation: pulse 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+  @keyframes pulse { 75%, 100% { transform: scale(2.6); opacity: 0; } }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+details > summary { list-style: none; cursor: pointer; }
+details > summary::-webkit-details-marker { display: none; }
+
+/* Markdown content (blog) */
+.prose { max-width: none; }
+.prose h1 { font-size: 2.5rem; font-weight: 700; margin-bottom: 1rem; }
+.prose h2 { font-size: 2rem; font-weight: 600; margin: 2rem 0 0.75rem; }
+.prose h3 { font-size: 1.5rem; font-weight: 600; margin: 1.5rem 0 0.5rem; }
+.prose p { margin-bottom: 1rem; line-height: 1.75; }
+.prose a { color: rgb(var(--signal)); text-decoration: underline; }
+.prose code { background: rgb(var(--surface)); padding: 0.2em 0.4em; border-radius: 0.25rem; font-size: 0.875em; }
+.prose pre { background: rgb(var(--surface)); padding: 1rem; border-radius: 0.5rem; overflow-x: auto; margin-bottom: 1rem; }
+.prose pre code { background: none; padding: 0; }
+.prose ul, .prose ol { margin-bottom: 1rem; padding-left: 1.5rem; }
+.prose li { margin-bottom: 0.5rem; }
+.prose blockquote { border-left: 4px solid rgb(var(--signal)); padding-left: 1rem; color: rgb(var(--muted)); margin-bottom: 1rem; }
+
+/* Print / "Save as PDF": same markup, light theme, compact. */
+@media print {
+  @page { size: A4; margin: 11mm 13mm 12mm; }
+
+  :root {
+    color-scheme: light;
+    --bg: 255 255 255;
+    --surface: 255 255 255;
+    --line: 210 215 223;
+    --fg: 17 24 39;
+    --muted: 85 95 115;
+    --signal: 14 116 144;
+    --redteam: 185 28 28;
+    --reverse: 109 40 217;
+  }
+
+  html { font-size: 8.6pt; }
+
+  .no-print { display: none !important; }
+  /* Print shows the main portrait (the others are print:hidden), whichever one is on screen. */
+  .portrait-img { opacity: 1 !important; transform: translateX(-50%) !important; transition: none !important; }
+  .print-avoid-break { break-inside: avoid; }
+  h2 { break-after: avoid; }
+
+  /* Print shows everything immediately, without motion. */
+  .pulse::after { display: none; }
+  .letter, .hero-in > *, .portrait, [data-reveal], .podium-step, .podium-entry, .timeline-line {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .print-keep-with-next { break-inside: avoid; break-after: avoid; }
+
+  .print-url::after { content: ' ' attr(data-url); color: rgb(var(--muted)); }
+  a { text-decoration: none; }
+}
