@@ -206,3 +206,71 @@ details > summary::-webkit-details-marker { display: none; }
   .print-url::after { content: ' ' attr(data-url); color: rgb(var(--muted)); }
   a { text-decoration: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Blog post body
+   ------------------------------------------------------------------------- */
+.post { color: rgb(var(--fg) / 0.9); font-size: 1.0625rem; line-height: 1.75; }
+.post > * + * { margin-top: 1.15rem; }
+.post p, .post li { color: rgb(var(--fg) / 0.88); overflow-wrap: break-word; }
+.post strong { color: rgb(var(--fg)); font-weight: 650; }
+.post h2 {
+  margin-top: 3.25rem; scroll-margin-top: 5rem;
+  font-stretch: 112%; font-weight: 750; font-size: 1.55rem; line-height: 1.25; letter-spacing: -0.01em; color: rgb(var(--fg));
+}
+.post h2 a { color: inherit; text-decoration: none; }
+.post h2 a:hover::after { content: ' #'; color: rgb(var(--signal)); }
+.post h3 { margin-top: 2rem; font-weight: 700; font-size: 1.15rem; color: rgb(var(--fg)); }
+.post a { color: rgb(var(--signal)); text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(var(--signal) / 0.4); }
+.post a:hover { text-decoration-color: rgb(var(--signal)); }
+.post ol, .post ul { padding-left: 1.4rem; }
+.post ol { list-style: decimal; }
+.post ul { list-style: disc; }
+.post li + li { margin-top: 0.5rem; }
+.post li::marker { color: rgb(var(--muted)); }
+.post :not(pre) > code {
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace; font-size: 0.86em;
+  padding: 0.1em 0.38em; border-radius: 4px; overflow-wrap: anywhere; background: rgb(var(--surface)); border: 1px solid rgb(var(--line)); color: rgb(var(--fg));
+}
+.post blockquote {
+  border-left: 3px solid rgb(var(--signal)); padding: 0.25rem 0 0.25rem 1.1rem; color: rgb(var(--fg) / 0.8);
+}
+.post-code { border: 1px solid rgb(var(--line)); border-radius: 10px; background: rgb(6 10 20); }
+.post-code-body pre {
+  overflow-x: auto;
+  padding: 0.75rem 1rem;
+  font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+  font-size: 0.82rem;
+  line-height: 1.625;
+  color: rgb(var(--fg) / 0.92);
+}
+/* shiki sets its theme's background inline; the block's own background is used instead */
+.post-code-body pre.shiki { background-color: transparent !important; }
+.post-code-body pre:focus-visible { outline: 2px solid rgb(var(--signal)); outline-offset: -2px; }
+.post-table { border: 1px solid rgb(var(--line)); border-radius: 10px; background: rgb(var(--surface) / 0.6); }
+.post-table table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.post-table thead:has(th:empty:only-child), .post-table thead:not(:has(th:not(:empty))) { display: none; }
+.post-table th, .post-table td { padding: 0.6rem 1rem; text-align: left; vertical-align: top; }
+.post-table th { color: rgb(var(--muted)); font-weight: 600; border-bottom: 1px solid rgb(var(--line)); }
+.post-table tr + tr td { border-top: 1px solid rgb(var(--line) / 0.7); }
+.post-table td:first-child { white-space: nowrap; color: rgb(var(--muted)); width: 1%; }
+.post-table td:first-child strong { color: rgb(var(--muted)); font-weight: 500; }
+.post-details { border: 1px solid rgb(var(--line)); border-radius: 10px; background: rgb(var(--surface) / 0.5); }
+.post-details > summary {
+  cursor: pointer; list-style: none; padding: 0.75rem 1rem; font-weight: 600; color: rgb(var(--fg));
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.post-details > summary::-webkit-details-marker { display: none; }
+.post-details > summary::before { content: '›'; color: rgb(var(--signal)); font-size: 1.3em; line-height: 1; transition: transform 150ms; }
+.post-details[open] > summary::before { transform: rotate(90deg); }
+.post-details .post-code { margin-top: 0; }
+/* The closing "On a real engagement" section: the one accented block of a post. */
+.post h2.engagement-heading {
+  margin-top: 3.5rem; padding: 1.25rem 1.4rem 0; border: 1px solid rgb(var(--redteam) / 0.45); border-bottom: 0;
+  border-radius: 12px 12px 0 0; background: rgb(var(--redteam) / 0.07); color: rgb(var(--redteam));
+  font-size: 1.2rem;
+}
+.post h2.engagement-heading + p {
+  margin-top: 0; padding: 0.6rem 1.4rem 1.3rem; border: 1px solid rgb(var(--redteam) / 0.45); border-top: 0;
+  border-radius: 0 0 12px 12px; background: rgb(var(--redteam) / 0.07);
+}

@@ -10,19 +10,18 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@auth/core": "^0.34.2",
-    "axios": "^1.7.7",
     "clsx": "^2.1.1",
-    "date-fns": "^4.1.0",
     "lucide-react": "^0.451.0",
     "next": "14.2.35",
-    "next-auth": "^4.24.8",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-markdown": "^9.0.1",
     "remark-gfm": "^4.0.0",
+    "remark-parse": "^11.0.0",
     "sharp": "0.33.5",
-    "tailwind-merge": "^2.5.4"
+    "shiki": "^4.8.2",
+    "tailwind-merge": "^2.5.4",
+    "unified": "^11.0.5"
   },
   "devDependencies": {
     "@types/node": "^20",
