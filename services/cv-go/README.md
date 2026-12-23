@@ -32,8 +32,8 @@ All endpoints are public. The CV contains no private data.
 
 ```bash
 go test -race ./...
-# validate the real content file
-CV_FILE=../../../content/cv/cv.yaml go test ./internal/models -run RealContent -v
+# validate the real content file (go test runs in the package dir, hence the absolute path)
+CV_FILE="$PWD/../../../content/cv/cv.yaml" go test ./internal/models -run RealContent -v
 # run against local content
 CV_DIR=../../../content/cv go run .
 curl -s localhost:8080/cv | jq .basic_info
