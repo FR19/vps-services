@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"os"
+	"path"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -83,7 +84,7 @@ func (s *Store) Get() (*Snapshot, error) {
 	return snap, nil
 }
 
-// fingerprint changes whenever a file in the folder is added, removed or modified,
+// fingerprint changes whenever a post file is added, removed or modified in any folder,
 // including when git-sync points the symlink at a new revision.
 func (s *Store) fingerprint() (string, error) {
 	resolved, err := filepath.EvalSymlinks(s.dir)
@@ -92,45 +93,86 @@ func (s *Store) fingerprint() (string, error) {
 	}
 	var b strings.Builder
 	b.WriteString(resolved)
-	entries, err := os.ReadDir(resolved)
-	if err != nil {
-		return "", err
-	}
-	for _, e := range entries {
-		info, err := e.Info()
-		if err != nil || info.IsDir() {
-			continue
+	err = walkPosts(resolved, func(rel string, d fs.DirEntry) {
+		if info, err := d.Info(); err == nil {
+			fmt.Fprintf(&b, "|%s:%d:%d", rel, info.Size(), info.ModTime().UnixNano())
 		}
-		fmt.Fprintf(&b, "|%s:%d:%d", e.Name(), info.Size(), info.ModTime().UnixNano())
-	}
-	return b.String(), nil
+	})
+	return b.String(), err
 }
 
-// Load reads every *.md file in dir (not subfolders) plus _private.yaml.
+// walkPosts calls fn for every *.md file under dir, in any subfolder, plus _private.yaml at
+// the top. It skips images/, anything starting with "_" or "." (the template, notes, .git),
+// and symlinks.
+func walkPosts(dir string, fn func(rel string, d fs.DirEntry)) error {
+	return filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if path == dir {
+			return nil
+		}
+		rel, _ := filepath.Rel(dir, path)
+		rel = filepath.ToSlash(rel)
+		name := d.Name()
+		if d.IsDir() {
+			if rel == "images" || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if d.Type()&fs.ModeSymlink != 0 {
+			return nil
+		}
+		if rel == PrivateIndexFile || strings.HasSuffix(name, ".md") && !strings.HasPrefix(name, "_") && !strings.HasPrefix(name, ".") {
+			fn(rel, d)
+		}
+		return nil
+	})
+}
+
+// Load reads every *.md file under dir, in any subfolder (see walkPosts), plus
+// _private.yaml. Folders are only for organising files: a post's URL is its slug, so slugs
+// must be unique across all folders. Files that share one are all skipped.
 func Load(dir string) (*Snapshot, error) {
-	entries, err := os.ReadDir(dir)
-	if err != nil {
+	if _, err := os.Stat(dir); err != nil {
 		return nil, err
 	}
 	snap := &Snapshot{BySlug: map[string]*Post{}, LoadedAt: time.Now()}
-	for _, e := range entries {
-		name := e.Name()
-		if e.IsDir() || !strings.HasSuffix(name, ".md") || strings.HasPrefix(name, "_") || strings.HasPrefix(name, ".") {
-			continue
+	files := map[string][]string{} // slug -> files that claim it
+	parsed := map[string]*Post{}   // file -> post
+	err := walkPosts(dir, func(rel string, _ fs.DirEntry) {
+		if rel == PrivateIndexFile {
+			return
 		}
-		raw, err := os.ReadFile(filepath.Join(dir, name))
+		raw, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(rel)))
 		if err != nil {
-			snap.Problems = append(snap.Problems, fmt.Sprintf("%s: %v", name, err))
-			continue
+			snap.Problems = append(snap.Problems, fmt.Sprintf("%s: %v", rel, err))
+			return
 		}
-		p, err := ParsePost(strings.TrimSuffix(name, ".md"), raw)
+		p, err := ParsePost(strings.TrimSuffix(path.Base(rel), ".md"), raw)
 		if err != nil {
-			snap.Problems = append(snap.Problems, fmt.Sprintf("%s: %v", name, err))
+			snap.Problems = append(snap.Problems, fmt.Sprintf("%s: %v", rel, err))
+			return
+		}
+		p.File = rel
+		parsed[rel] = p
+		files[p.Slug] = append(files[p.Slug], rel)
+	})
+	if err != nil {
+		return nil, err
+	}
+	for slug, paths := range files {
+		if len(paths) > 1 {
+			sort.Strings(paths)
+			snap.Problems = append(snap.Problems, fmt.Sprintf("%s: slug %q is used by more than one file, so none of them is published", strings.Join(paths, ", "), slug))
 			continue
 		}
+		p := parsed[paths[0]]
 		snap.Posts = append(snap.Posts, p)
 		snap.BySlug[p.Slug] = p
 	}
+	sort.Strings(snap.Problems)
 	sort.SliceStable(snap.Posts, func(i, j int) bool {
 		a, b := snap.Posts[i], snap.Posts[j]
 		if !a.DateTime.Equal(b.DateTime) {

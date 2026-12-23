@@ -47,6 +47,25 @@ It is cluster-internal. Only the frontend calls it.
   publish a scheduled or private post early. A file that fails to parse is skipped and logged;
   the rest of the blog keeps working.
 
+## Files
+
+```
+blog/
+  _private.yaml          password for the hidden list (optional)
+  _template.md           files and folders starting with _ are never read
+  ctf/                   folders are only for organising: any depth, any names
+    nahamcon-2021-the-list.md
+  pwn-from-scratch/
+    pwn-01-what-is-a-binary.md
+  images/<slug>/...      images, by post slug
+```
+
+- A post's URL is `/blog/<slug>`, where the slug is the file name. **The folder isn't part of
+  the URL**, so moving a file between folders never breaks a link.
+- Slugs must be unique across all folders. If two files share one, both are skipped and logged.
+- The folder doesn't decide the series: `series:` in the front matter does.
+- `images/`, and anything starting with `_` or `.`, is never read as posts. Symlinks are ignored.
+
 ## Front matter
 
 ```yaml

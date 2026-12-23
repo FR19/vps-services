@@ -190,6 +190,62 @@ func TestStoreReloadsAndSkipsBadFiles(t *testing.T) {
 	}
 }
 
+func TestLoadReadsSubfolders(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, s string) {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(s), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	post := func(title, date string) string { return "---\ntitle: " + title + "\ndate: " + date + "\n---\nbody\n" }
+	write("top.md", post("Top", "2021-01-01"))
+	write("ctf/nahamcon/the-list.md", post("The List", "2021-03-14"))
+	write("pwn-from-scratch/pwn-01.md", "---\ntitle: One\ndate: 2027-01-01\nseries: PWN from scratch\npart: 1\n---\nbody\n")
+	write("images/top/notes.md", post("Not a post", "2021-01-01"))       // images/ is never read
+	write("_drafts/idea.md", post("Idea", "2021-01-01"))                 // "_" folders are skipped
+	write(".git/HEAD.md", post("Git", "2021-01-01"))                     // so are dot folders
+	write("pwn-from-scratch/_outline.md", post("Outline", "2021-01-01")) // and "_" files
+	write("a/dup.md", post("Dup A", "2021-01-01"))
+	write("b/dup.md", post("Dup B", "2021-01-01"))
+	write("_private.yaml", "password: pw\n")
+
+	snap, err := Load(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := slugs(snap.Posts); got != "pwn-01,the-list,top" {
+		t.Errorf("posts = %s", got)
+	}
+	if snap.BySlug["the-list"].File != "ctf/nahamcon/the-list.md" {
+		t.Errorf("File = %q", snap.BySlug["the-list"].File)
+	}
+	if len(snap.Problems) != 1 || !strings.Contains(snap.Problems[0], "a/dup.md, b/dup.md") || snap.BySlug["dup"] != nil {
+		t.Errorf("duplicate slugs must both be skipped and reported: %v", snap.Problems)
+	}
+	if snap.IndexPassword != "pw" {
+		t.Error("_private.yaml at the top must still be read")
+	}
+	if snap.SeriesBySlug("pwn-from-scratch", Viewer{Now: now}) == nil {
+		t.Error("series comes from front matter, wherever the file is")
+	}
+
+	// A change deep in a subfolder triggers a reload.
+	store := NewStore(dir, discard())
+	store.CheckEvery = 0
+	if _, err := store.Get(); err != nil {
+		t.Fatal(err)
+	}
+	write("pwn-from-scratch/pwn-02.md", "---\ntitle: Two\ndate: 2027-01-08\nseries: PWN from scratch\npart: 2\n---\nbody\n")
+	snap, _ = store.Get()
+	if snap.BySlug["pwn-02"] == nil {
+		t.Error("new file in a subfolder was not picked up")
+	}
+}
+
 func TestStoreWaitsForContent(t *testing.T) {
 	if _, err := NewStore(filepath.Join(t.TempDir(), "missing"), discard()).Get(); err == nil {
 		t.Error("expected an error before the folder exists")

@@ -50,6 +50,7 @@ type Post struct {
 	PublishTime    time.Time // zero: released as soon as it isn't a draft
 	DateTime       time.Time // the date shown on the post
 	Body           string    // Markdown without the front matter
+	File           string    // path under the blog folder, e.g. "pwn-from-scratch/pwn-01.md"
 	ReadingMinutes int
 }
 
