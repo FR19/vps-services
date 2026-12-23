@@ -25,8 +25,15 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={archivo.variable} suppressHydrationWarning>
       <body>
-        {/* Enables scroll-reveal styles only when JS runs, so content is never hidden without it. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* Enables scroll-reveal styles only when JS runs, so content is never hidden without it.
+            Also decides before first paint whether the home page intro is skipped (already seen
+            this session, or reduced motion), so its panel never flashes. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html:
+              "var d=document.documentElement;d.classList.add('js');try{if(sessionStorage.getItem('pf-intro-seen')||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('pf-intro-seen')}catch(e){}",
+          }}
+        />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-signal focus:px-3 focus:py-2 focus:text-bg"

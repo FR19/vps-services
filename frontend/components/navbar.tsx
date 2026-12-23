@@ -2,20 +2,37 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import NavSearch from '@/components/nav-search';
 import { cn } from '@/lib/utils';
 
 const navItems = [
-  { name: 'CV', href: '/cv' },
+  { name: 'Portfolio', href: '/' },
+  { name: 'Resume', href: '/cv' },
   { name: 'Blog', href: '/blog' },
 ];
 
 export default function Navbar() {
   const pathname = usePathname();
+  // On the home page the bar starts see-through over the hero and turns solid once you scroll.
+  const overHero = pathname === '/';
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    if (!overHero) return;
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [overHero]);
+  const solid = !overHero || scrolled;
 
   return (
-    <header className="no-print sticky top-0 z-40 border-b border-line/70 bg-bg/80 backdrop-blur">
+    <header
+      className={cn(
+        'no-print sticky top-0 z-40 border-b transition-[background-color,border-color] duration-300',
+        solid ? 'border-line/70 bg-bg/80 backdrop-blur' : 'border-transparent bg-transparent',
+      )}
+    >
       <nav className="relative mx-auto flex h-14 max-w-page items-center justify-between px-5 sm:px-8">
         <Link href="/" className="display text-base text-fg">
           tukangketik<span className="text-signal">.</span>
@@ -29,7 +46,7 @@ export default function Navbar() {
         )}
         <ul className="flex items-center gap-1 text-sm">
           {navItems.map((item) => {
-            const active = pathname === item.href || pathname.startsWith(item.href + '/');
+            const active = item.href === '/' ? pathname === '/' : pathname === item.href || pathname.startsWith(item.href + '/');
             return (
               <li key={item.href}>
                 <Link

@@ -9,7 +9,8 @@ const SITE = process.env.SITE_URL ?? 'https://tukangketik.net';
 // list never appear here.
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const pages: MetadataRoute.Sitemap = [
-    { url: `${SITE}/cv`, changeFrequency: 'monthly', priority: 1 },
+    { url: `${SITE}/`, changeFrequency: 'monthly', priority: 1 },
+    { url: `${SITE}/cv`, changeFrequency: 'monthly', priority: 0.9 },
     { url: `${SITE}/blog`, changeFrequency: 'weekly', priority: 0.8 },
   ];
   try {
