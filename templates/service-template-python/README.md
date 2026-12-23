@@ -110,14 +110,6 @@ Optional:
 7. **Database**: Use connection pooling and context managers
 8. **Caching**: Consider caching frequently accessed data
 
-## Example Service
-
-See `services/blog-py` for a complete example that includes:
-- File content loading
-- Paginated responses
-- Tag filtering
-- Draft protection
-
 ## Kubernetes Deployment Template
 
 ```yaml

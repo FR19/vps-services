@@ -225,7 +225,7 @@ Before deploying your new service:
 
 ## Example Services for Reference
 
-- **Blog Service**: `services/blog-py/` - Content management with markdown
+- **Blog Service**: `services/blog-go/` - Markdown posts from git-sync, scheduling, password-protected posts (Go)
 - **CV Service**: `services/cv-go/` - Simple data serving (Go)
 
 ## Best Practices

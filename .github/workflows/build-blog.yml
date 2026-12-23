@@ -1,55 +1,60 @@
-name: Build Blog Service
+name: blog-service
 
-# Manual only until the blog service is reworked (it has not been built or tested yet).
 on:
+  push:
+    branches: [main]
+    paths: ['services/blog-go/**', '.github/workflows/build-blog.yml']
+  pull_request:
+    paths: ['services/blog-go/**', '.github/workflows/build-blog.yml']
   workflow_dispatch:
 
-env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: blog-service
+permissions:
+  contents: read
 
 jobs:
-  build-and-push:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: services/blog-go
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/blog-go/go.mod
+          cache-dependency-path: services/blog-go/go.sum
+      - run: go vet ./...
+      - run: go test -race ./...
+
+  image:
+    needs: test
     runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
-
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Set up Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: '3.11'
-
-      - name: Log in to Container Registry
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Log in to GHCR
+        if: github.event_name != 'pull_request'
         uses: docker/login-action@v3
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Extract metadata
-        id: meta
+      - id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ${{ env.REGISTRY }}/${{ github.repository }}/${{ env.IMAGE_NAME }}
+          images: ghcr.io/${{ github.repository }}/blog-service
           tags: |
-            type=sha,prefix={{branch}}-
+            type=sha,format=long
             type=raw,value=latest,enable={{is_default_branch}}
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Build and push
-        uses: docker/build-push-action@v5
+      - uses: docker/build-push-action@v6
         with:
-          context: ./services/blog-py
-          push: ${{ github.event_name != 'pull_request' }}
+          context: services/blog-go
           platforms: linux/amd64
+          push: ${{ github.event_name != 'pull_request' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=blog-service
+          cache-to: type=gha,scope=blog-service,mode=max

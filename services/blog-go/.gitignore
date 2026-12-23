@@ -1,0 +1,5 @@
+bin/
+/cv-service
+*.test
+*.out
+.env
