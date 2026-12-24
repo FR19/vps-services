@@ -12,7 +12,7 @@ export default function BlogLayout({ children }: { children: React.ReactNode }) 
         <div className="border-b border-reverse/40 bg-reverse/10 text-sm text-reverse">
           <p className="mx-auto max-w-page px-5 py-2 sm:px-8">
             Preview is on: drafts, scheduled and private posts are visible to you.{' '}
-            <Link href="/api/blog/preview?exit=1" prefetch={false} className="font-medium underline underline-offset-4">
+            <Link href="/api/blog/preview?exit=1" prefetch={false} className="hit font-medium underline underline-offset-4">
               Turn it off
             </Link>
           </p>

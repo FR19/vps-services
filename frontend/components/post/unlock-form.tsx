@@ -30,7 +30,7 @@ export function UnlockForm({ action, title, hint }: { action: Action; title: str
               autoComplete="current-password"
               aria-invalid={state.error ? true : undefined}
               aria-describedby={state.error ? 'password-error' : undefined}
-              className="w-full min-w-0 rounded-md border border-line bg-surface px-3 py-2 text-fg focus:border-signal focus:outline-none"
+              className="min-h-11 w-full min-w-0 rounded-md border border-field bg-surface px-3 py-2 text-fg focus:border-signal focus:outline-none"
             />
             <Submit />
           </div>
@@ -49,7 +49,7 @@ function Submit() {
     <button
       type="submit"
       disabled={pending}
-      className="shrink-0 rounded-md bg-signal px-4 py-2 font-medium text-bg transition-opacity hover:opacity-90 disabled:opacity-60"
+      className="min-h-11 shrink-0 rounded-md bg-signal px-4 py-2 font-medium text-bg transition-opacity hover:opacity-90 disabled:opacity-60"
     >
       {pending ? 'Checking…' : 'Unlock'}
     </button>

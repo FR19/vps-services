@@ -141,7 +141,7 @@ export default function Portraits({ urls, name }: { urls: string[]; name: string
       </div>
 
       {urls.length > 1 && (
-        <div className="no-print mt-3 flex justify-center gap-2" role="group" aria-label="Portraits">
+        <div className="no-print mt-1 flex justify-center" role="group" aria-label="Portraits">
           {urls.map((url, i) => (
             <button
               key={url}
@@ -149,7 +149,7 @@ export default function Portraits({ urls, name }: { urls: string[]; name: string
               aria-label={`Show portrait ${i + 1} of ${urls.length}`}
               aria-pressed={i === active}
               onClick={() => pick(i)}
-              className="group grid h-6 w-6 place-items-center rounded-full"
+              className="group grid h-11 w-11 place-items-center rounded-full"
             >
               <span
                 className={`block h-1.5 rounded-full transition-all duration-300 ${

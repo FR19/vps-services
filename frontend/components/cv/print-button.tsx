@@ -7,7 +7,7 @@ export default function PrintButton() {
     <button
       type="button"
       onClick={() => window.print()}
-      className="inline-flex items-center gap-2 rounded-md bg-signal px-5 py-2.5 text-sm font-semibold text-bg hover:bg-fg"
+      className="inline-flex min-h-11 items-center gap-2 rounded-md bg-signal px-5 py-2.5 text-sm font-semibold text-bg hover:bg-fg"
     >
       <Download aria-hidden className="h-4 w-4" />
       Save as PDF

@@ -1,12 +1,14 @@
 /* Home page (portfolio).
-   Near-black stage lit by soft cyan and indigo glows. Large type is Archivo at medium weight; wide cut only for numbers and tiles.
+   Near-black stage with two lights in the hero: cyan (attack, the site's signal) behind the portrait and
+   indigo (defence) behind the headline, the two halves of "I break in so attackers can't". Indigo appears
+   nowhere else on this page. Large type is Archivo at medium weight; wide cut only for numbers and tiles.
    Motion is driven by scroll or pointer (components/portfolio/motion.tsx), never on a loop.
    Scrolling itself is native: no smooth-scroll library. */
 
 .pf {
   --stage: 3 6 12;            /* #03060C */
   --glow-1: 86 212 221;       /* cyan, the site's signal */
-  --glow-2: 79 70 229;        /* indigo, second light */
+  --glow-2: 79 70 229;        /* indigo: defence, hero only (text uses --defence, which is lighter) */
   position: relative;
   background: rgb(var(--stage));
   overflow-x: clip;
@@ -30,7 +32,7 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
 .pf-glow-a { width: 70vw; height: 70vw; max-width: 900px; max-height: 900px; left: -18vw; top: -20vw; background: radial-gradient(closest-side, rgb(var(--glow-1) / 0.22), transparent); }
 .pf-glow-b { width: 55vw; height: 55vw; max-width: 760px; max-height: 760px; right: -10vw; top: 10%; background: radial-gradient(closest-side, rgb(var(--glow-2) / 0.28), transparent); }
 .pf-glow-c { inset: 10% 15%; background: radial-gradient(closest-side, rgb(var(--glow-1) / 0.16), transparent); }
-.pf-glow-d { width: 80vw; height: 100%; left: 10vw; top: 0; background: radial-gradient(closest-side, rgb(var(--glow-2) / 0.22), transparent); }
+.pf-glow-d { width: 80vw; height: 100%; left: 10vw; top: 0; background: radial-gradient(closest-side, rgb(var(--glow-1) / 0.12), transparent); }
 .pf-glow-e { width: 70vw; height: 30vw; max-height: 100%; left: 0; bottom: -6vw; background: radial-gradient(closest-side, rgb(var(--glow-1) / 0.18), transparent); }
 
 /* ---- Loader ------------------------------------------------------------------ */
@@ -67,11 +69,6 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
 
 .pf-hero-text { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 1.6rem; padding-bottom: 1rem; }
 @media (min-width: 900px) { .pf-hero-text { padding: 4rem 0 6rem; } }
-.pf-status {
-  align-self: flex-start; display: inline-flex; align-items: center; gap: 0.6rem; min-height: 40px; padding: 0 1rem;
-  border-radius: 9999px; border: 1px solid rgb(var(--fg) / 0.16); font-size: 0.85rem; color: rgb(var(--fg) / 0.85);
-}
-.pf-status-dot { width: 7px; height: 7px; border-radius: 9999px; background: rgb(var(--glow-1)); box-shadow: 0 0 10px rgb(var(--glow-1)); }
 .pf-hero-title { display: grid; }
 .pf-hero-name { font-size: 1rem; font-weight: 600; color: rgb(var(--glow-1)); margin-bottom: 1rem; }
 .pf-line { display: block; overflow: hidden; padding-bottom: 0.06em; }
@@ -128,9 +125,9 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
 /* Hero entrance (after the loader, or at once). Only hidden when JS runs. */
 @media (prefers-reduced-motion: no-preference) {
   .js .pf-line > span { transform: translateY(105%); transition: transform 1000ms cubic-bezier(0.2, 0.75, 0.2, 1); transition-delay: calc(var(--i) * 90ms + 100ms); }
-  .js .pf-hero-name, .js .pf-status, .js .pf-hero-intro, .js .pf-hero-actions { opacity: 0; transform: translateY(16px); transition: opacity 800ms, transform 800ms cubic-bezier(0.2, 0.75, 0.2, 1); transition-delay: 450ms; }
+  .js .pf-hero-name, .js .pf-hero-intro, .js .pf-hero-actions { opacity: 0; transform: translateY(16px); transition: opacity 800ms, transform 800ms cubic-bezier(0.2, 0.75, 0.2, 1); transition-delay: 450ms; }
   .js .pf-hero-img { opacity: 0; scale: 1.06; transition: opacity 1200ms ease, scale 1600ms cubic-bezier(0.2, 0.75, 0.2, 1); }
-  html[data-ready] .pf-line > span, html[data-ready] .pf-hero-name, html[data-ready] .pf-status,
+  html[data-ready] .pf-line > span, html[data-ready] .pf-hero-name,
   html[data-ready] .pf-hero-intro, html[data-ready] .pf-hero-actions { opacity: 1; transform: none; }
   html[data-ready] .pf-hero-img { opacity: 1; scale: 1; }
 }
@@ -165,7 +162,7 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
 .pf-about-photo {
   /* No frame: a soft glow behind the photo, and edges that fade into the page. */
   position: relative; aspect-ratio: 4 / 5;
-  background: radial-gradient(60% 55% at 50% 62%, rgb(var(--glow-1) / 0.32), rgb(var(--glow-2) / 0.18) 55%, transparent 80%);
+  background: radial-gradient(60% 55% at 50% 62%, rgb(var(--glow-1) / 0.32), rgb(var(--glow-1) / 0.1) 55%, transparent 80%);
   -webkit-mask-image: radial-gradient(70% 62% at 50% 48%, #000 58%, transparent 100%);
   mask-image: radial-gradient(70% 62% at 50% 48%, #000 58%, transparent 100%);
 }
@@ -176,7 +173,7 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
 .pf-facts-line { position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: rgb(var(--fg) / 0.1); border-radius: 2px; }
 .pf-facts-line::after {
   content: ''; position: absolute; left: 0; top: 0; width: 100%; height: calc(var(--p, 1) * 100%);
-  background: linear-gradient(to bottom, rgb(var(--glow-2)), rgb(var(--glow-1))); box-shadow: 0 0 14px rgb(var(--glow-1) / 0.6); border-radius: 2px;
+  background: rgb(var(--glow-1)); box-shadow: 0 0 14px rgb(var(--glow-1) / 0.6); border-radius: 2px;
 }
 .pf-fact { display: grid; grid-template-columns: 2.25rem 1fr; gap: 1rem; padding: 1.4rem 0; border-bottom: 1px solid rgb(var(--fg) / 0.09); color: rgb(var(--fg) / 0.9); font-size: 1.05rem; }
 .pf-fact-num {
@@ -207,7 +204,7 @@ html:has(.pf), html:has(.pf) body { overscroll-behavior-x: none; }
   position: relative; height: 11rem; overflow: hidden;
   background:
     radial-gradient(120% 140% at 85% 110%, rgb(var(--tone) / 0.55), transparent 55%),
-    radial-gradient(90% 120% at 0% 0%, rgb(var(--glow-2) / 0.35), transparent 60%),
+    radial-gradient(90% 120% at 0% 0%, rgb(var(--glow-1) / 0.12), transparent 60%),
     rgb(12 18 30);
 }
 .pf-work-wide .pf-card-art { height: 13rem; }

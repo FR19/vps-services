@@ -58,7 +58,7 @@ export default function NavSearch() {
         type="button"
         onClick={() => { setOpen(true); requestAnimationFrame(() => input.current?.focus()); }}
         aria-label="Search posts"
-        className={cn('rounded-md p-2 text-muted hover:text-fg sm:hidden', open && 'hidden')}
+        className={cn('grid h-11 w-11 place-items-center rounded-md text-muted hover:text-fg sm:hidden', open && 'hidden')}
       >
         <Search aria-hidden className="h-4 w-4" />
       </button>
@@ -70,7 +70,7 @@ export default function NavSearch() {
           if (!onList) router.push(q.trim() ? `${BLOG_LIST}?q=${encodeURIComponent(q.trim())}` : BLOG_LIST);
         }}
         className={cn(
-          'items-center gap-2 rounded-md border border-line bg-surface/70 px-2.5 transition-colors focus-within:border-signal',
+          'items-center gap-2 rounded-md border border-field bg-surface/70 px-2.5 transition-colors focus-within:border-signal',
           // phone: covers the nav row when open; wider screens: always shown
           open ? 'absolute inset-x-5 top-1/2 flex -translate-y-1/2 bg-surface sm:static sm:translate-y-0' : 'hidden sm:flex',
         )}
@@ -92,7 +92,7 @@ export default function NavSearch() {
           className="w-full min-w-0 appearance-none bg-transparent py-1.5 text-sm text-fg placeholder:text-muted/70 focus:outline-none sm:w-40 lg:w-52 [&::-webkit-search-cancel-button]:hidden"
         />
         {q || open ? (
-          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={close} aria-label="Clear search" className="rounded p-0.5 text-muted hover:text-fg">
+          <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={close} aria-label="Clear search" className="hit rounded p-0.5 text-muted hover:text-fg">
             <X aria-hidden className="h-3.5 w-3.5" />
           </button>
         ) : (

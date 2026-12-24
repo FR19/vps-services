@@ -158,10 +158,6 @@ export default async function HomePage() {
         </div>
 
         <div className="pf-hero-text">
-          <p className="pf-status">
-            <span className="pf-status-dot" />
-            {info.location}
-          </p>
           <h1 className="pf-hero-title">
             <span className="pf-hero-name">
               {info.first_name} {info.last_name}, {info.headline}
@@ -285,7 +281,7 @@ export default async function HomePage() {
           <div className="pf-comp-inner mx-auto max-w-page px-5 sm:px-8">
             <Heading id="competitions" kicker="CTF and network security" title="Competitions">
               National CTF and network security competitions in Indonesia, from {stats.first} to {stats.last}.{' '}
-              <a href="/cv#awards" className="pf-text-link">
+              <a href="/cv#awards" className="pf-text-link hit">
                 See every result in the résumé
               </a>
             </Heading>

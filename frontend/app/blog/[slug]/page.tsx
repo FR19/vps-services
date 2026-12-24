@@ -61,7 +61,7 @@ function Article({ post, highlighted }: { post: Post; highlighted: Map<string, s
       <header className="border-b border-line pb-10 pt-12 md:pt-16">
         <Link
           href={back.href}
-          className="group -ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-muted transition-colors hover:text-signal"
+          className="hit group -ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-muted transition-colors hover:text-signal"
         >
           <ArrowLeft aria-hidden className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
           {back.label}
@@ -69,7 +69,7 @@ function Article({ post, highlighted }: { post: Post; highlighted: Map<string, s
         {(post.status !== 'published' || post.private) && <Status post={post} />}
         <p className="mt-8 text-sm font-medium text-signal">
           {nav ? (
-            <Link href={`/blog/series/${nav.slug}`} className="hover:underline">
+            <Link href={`/blog/series/${nav.slug}`} className="hit hover:underline">
               {nav.name}
             </Link>
           ) : (
@@ -86,7 +86,7 @@ function Article({ post, highlighted }: { post: Post; highlighted: Map<string, s
             <ul className="flex flex-wrap gap-2" aria-label="Tags">
               {post.tags.map((t) => (
                 <li key={t}>
-                  <Link href={`/blog?q=${encodeURIComponent(t)}`} className="block rounded-full border border-line px-2.5 py-0.5 text-xs hover:border-signal hover:text-fg">
+                  <Link href={`/blog?q=${encodeURIComponent(t)}`} className="hit block rounded-full border border-line px-2.5 py-0.5 text-xs hover:border-signal hover:text-fg">
                     {t}
                   </Link>
                 </li>
@@ -110,7 +110,7 @@ function Article({ post, highlighted }: { post: Post; highlighted: Map<string, s
               <ul className="space-y-2 border-l border-line">
                 {toc.map((h) => (
                   <li key={h.id}>
-                    <a href={`#${h.id}`} className="-ml-px block border-l border-transparent pl-4 text-muted hover:border-signal hover:text-fg">
+                    <a href={`#${h.id}`} className="-ml-px block border-l border-transparent py-1 pl-4 text-muted hover:border-signal hover:text-fg">
                       {h.label}
                     </a>
                   </li>

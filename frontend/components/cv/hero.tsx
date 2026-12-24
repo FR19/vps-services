@@ -78,7 +78,7 @@ export default function Hero({ cv }: { cv: CV }) {
           <PrintButton />
           <a
             href="/blog"
-            className="inline-flex items-center rounded-md border border-line bg-bg/60 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-signal hover:text-signal"
+            className="inline-flex min-h-11 items-center rounded-md border border-line bg-bg/60 px-5 py-2.5 text-sm font-semibold transition-colors hover:border-signal hover:text-signal"
           >
             Read my CTF write-ups
           </a>
@@ -93,7 +93,7 @@ export default function Hero({ cv }: { cv: CV }) {
                   <a
                     href={link.url}
                     rel="me noopener"
-                    className="print-url inline-flex items-center gap-2 text-muted transition-colors hover:text-signal"
+                    className="print-url hit inline-flex items-center gap-2 text-muted transition-colors hover:text-signal"
                     data-url={link.url.replace(/^https:\/\/(www\.)?/, '')}
                   >
                     <Icon aria-hidden className="h-[18px] w-[18px] print:hidden" />
@@ -115,7 +115,7 @@ export default function Hero({ cv }: { cv: CV }) {
       <a
         href="#experience"
         aria-label="Scroll to experience"
-        className="scroll-cue no-print absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 text-xs text-muted transition-colors hover:text-signal md:flex"
+        className="scroll-cue no-print absolute bottom-5 left-1/2 hidden -translate-x-1/2 flex-col items-center gap-1 px-2 py-1 text-xs text-muted transition-colors hover:text-signal md:flex"
       >
         Scroll
         <ChevronDown aria-hidden className="h-4 w-4" />

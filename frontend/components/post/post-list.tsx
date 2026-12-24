@@ -47,7 +47,7 @@ export function PostList({ items }: { items: ListItem[] }) {
               Nothing matches <span className="text-fg">&ldquo;{q}&rdquo;</span>. Try a technique such as &ldquo;heap&rdquo; or &ldquo;sqli&rdquo;.
             </p>
           )}
-          <button type="button" onClick={showAll} className="text-sm text-signal underline-offset-4 hover:underline">
+          <button type="button" onClick={showAll} className="hit text-sm text-signal underline-offset-4 hover:underline">
             Show all posts
           </button>
         </div>
@@ -56,9 +56,9 @@ export function PostList({ items }: { items: ListItem[] }) {
       {series.map((s) => (
         <section key={s} className="mt-12">
           <div className="flex items-end gap-6">
-            <h2 className="display shrink-0 text-xl">
+            <h2 className="display min-w-0 text-xl">
               {seriesSlug(s) ? (
-                <Link href={`/blog/series/${seriesSlug(s)}`} className="hover:text-signal">
+                <Link href={`/blog/series/${seriesSlug(s)}`} className="hit hover:text-signal">
                   {s}
                 </Link>
               ) : (

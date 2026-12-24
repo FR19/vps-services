@@ -17,7 +17,7 @@ export function CodeBlock({ lang, code, html }: { lang?: string; code: string; h
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="rounded px-2 py-0.5 hover:bg-line/60 hover:text-fg"
+          className="hit rounded px-2 py-0.5 hover:bg-line/60 hover:text-fg"
         >
           {copied ? 'Copied' : 'Copy'}
         </button>

@@ -50,8 +50,13 @@ function Md({ src, hl }: { src: string; hl: Highlighted }) {
         h2: ({ children }) => {
           const id = slugify(text(children));
           return (
-            <h2 id={id} className={id === 'on-a-real-engagement' ? 'engagement-heading' : undefined}>
-              <a href={`#${id}`}>{children}</a>
+            <h2
+              id={id}
+              className={id === 'on-a-real-engagement' ? 'engagement-heading' : id.startsWith('fixing-it') ? 'defence-heading' : undefined}
+            >
+              <a href={`#${id}`} className="hit">
+                {children}
+              </a>
             </h2>
           );
         },

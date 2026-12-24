@@ -20,6 +20,8 @@ const config: Config = {
         signal: v('signal'),
         redteam: v('redteam'),
         reverse: v('reverse'),
+        defence: v('defence'),
+        field: v('field'),
         medal: { gold: '#E9B949', silver: '#B9C3D3', bronze: '#C9814B' },
       },
       fontFamily: {

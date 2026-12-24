@@ -26,7 +26,7 @@ export default async function SeriesPage({ params }: Props) {
     <div className="mx-auto max-w-page px-5 pb-24 pt-12 sm:px-8 md:pt-16">
       <Link
         href="/blog"
-        className="group -ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-muted transition-colors hover:text-signal"
+        className="hit group -ml-1 inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 text-sm font-medium text-muted transition-colors hover:text-signal"
       >
         <ArrowLeft aria-hidden className="h-4 w-4 transition-transform group-hover:-translate-x-0.5 motion-reduce:transition-none" />
         All posts
